@@ -36,6 +36,9 @@ publication data.
   `sessionStorage` key **before** calling `publish`, and removed once the service lists
   the operation. After a refresh, an attempt the service does not list is shown as
   unconfirmed, with "repeat the same attempt" (same ID). Nothing is resent automatically.
+- **Pending attempts are an external store** (`subscribe` + `getSnapshot`, read with
+  `useSyncExternalStore`), with `sessionStorage` as its backup for refreshes. This is
+  the same way `useQuery` hands its data to React.
 - **"Not started"** is shown only after the first successful list read.
 - The selected announcement is UI state only and never decides where a result belongs.
 
@@ -47,6 +50,10 @@ publication data.
 - **Store + `useSyncExternalStore`**: fixes the lifetime problem, but we would still
   write and test polling, request deduplication and retry ourselves.
 - **Zustand**: the same store as a library; the synchronisation work stays ours.
+- **Reading `sessionStorage` directly while rendering**: it works here, because the
+  query and mutation updates trigger a render after every change. But React does not
+  track that source, so correctness would depend on the order of those updates, and
+  the pending attempt would have to be saved by every caller before `mutate`.
 
 ## Consequences
 
@@ -54,7 +61,9 @@ publication data.
   first code that uses it.
 - Defaults must be set deliberately: retry (3 by default) can run out during
   `status-check-failure`, and one `useMutation` tracks only one request.
-- We rely on TanStack Query discarding the result of a superseded list request. Tests
-  against the real mock with fake timers must confirm it; if not, we keep, per
-  operation, the snapshot with the higher `version`.
+- We rely on TanStack Query discarding the result of a superseded list request.
+  Confirmed by a test with a stub service whose older read finishes last (the mock's
+  list reads always take the same time, so they cannot overtake each other). Before the
+  first data exists, a second read is not started but joins the one in flight, so
+  there is still one request at a time. No `version` guard is needed.
 - Polling interval, retry policy and recovery actions are decided in later records.

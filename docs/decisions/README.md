@@ -15,3 +15,5 @@ Consequences.
 | [0003](0003-disable-erasable-syntax-only.md) | Disable `erasableSyntaxOnly` so the supplied mocks compile | Accepted |
 | [0004](0004-state-management.md) | State management: the service is the source of truth, TanStack Query synchronises it | Accepted |
 | [0005](0005-testing-setup.md) | Testing setup: Vitest with jsdom, tests run against the real mock | Accepted |
+| [0006](0006-displayed-status-rules.md) | Displayed status: one view per announcement, derived with a fixed priority | Accepted |
+| [0007](0007-polling-and-retry.md) | Polling and retry policy | Accepted |
