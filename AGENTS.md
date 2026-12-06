@@ -19,7 +19,8 @@ The original assignment brief is summarized in [`docs/requirements.md`](docs/req
 | `npm run dev` | Start the development server |
 | `npm run typecheck` | Type-check the whole project |
 | `npm run lint` | Lint with oxlint |
-| `npm run check` | Lint and type-check |
+| `npm run test` | Run tests once (Vitest); `npm run test:watch` for watch mode |
+| `npm run check` | Lint, type-check and tests |
 | `npm run build` | Production build |
 
 Run `npm run check` before declaring any task done, and confirm `git status` shows
