@@ -1,0 +1,15 @@
+# Architecture Decision Records
+
+Each file records one technical decision: the context, the options considered, the
+choice, and why the other options were rejected. Records are numbered in the order
+the decisions were made and are not rewritten afterwards; a later decision that
+changes an earlier one gets its own record and marks the earlier one as superseded.
+
+Every record uses the same sections: Context, Options, Decision, Rejected options,
+Consequences.
+
+| # | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-build-tooling.md) | Build tooling: Vite with the `react-ts` template defaults | Accepted |
+| [0002](0002-mock-integration.md) | Mock integration: copy unchanged into `src/mocks` | Accepted |
+| [0003](0003-disable-erasable-syntax-only.md) | Disable `erasableSyntaxOnly` so the supplied mocks compile | Accepted |
