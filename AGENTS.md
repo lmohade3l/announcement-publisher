@@ -34,7 +34,9 @@ These rules come from the assignment. Breaking one is a bug, even if tests pass.
    sources of publication truth.
 2. **Snapshots only move forward.** A snapshot with a lower `version` than the one
    already known for that operation is stale and must be ignored. A terminal result
-   (`published` / `rejected`) is never replaced by `processing`.
+   (`published` / `rejected`) is never replaced by `processing`. The design
+   ([ADR 0004](docs/decisions/0004-state-management.md)) achieves this by displaying
+   data from `listOperations()` only and never from the response of `publish`.
 3. **A request error is not an outcome.** `RESPONSE_LOST` and `STATUS_UNAVAILABLE`
    mean "unconfirmed", never "rejected" or "failed". They must not erase a confirmed result.
 4. **Retry reuses the operation ID.** Recovering a lost or unconfirmed attempt calls
