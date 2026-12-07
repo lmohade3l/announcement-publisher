@@ -3,7 +3,8 @@ import { MutationObserver, QueryClient, QueryObserver } from "@tanstack/react-qu
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAnnouncementMock, type AnnouncementScenario, type PublicationOperation } from "./mocks";
 import { createPendingAttemptStore } from "./pending-attempts";
-import { operationsQueryOptions, publishMutationOptions } from "./publication-queries";
+import { forgetConfirmedAttempts, operationsQueryOptions, publishMutationOptions } from "./publication-queries";
+import { derivePublicationView } from "./publication-view";
 
 const stops: Array<() => void> = [];
 
@@ -25,7 +26,7 @@ const setup = (scenario: AnnouncementScenario = "success") => {
   const publish = (announcementId: string, operationId: string) =>
     publisher.mutate({ announcementId, operationId }).catch(() => undefined);
 
-  stops.push(() => queryClient.clear());
+  stops.push(forgetConfirmedAttempts(dependencies), () => queryClient.clear());
   return { service, pendingAttempts, queryClient, start, publish };
 };
 
@@ -173,6 +174,61 @@ describe("refresh", () => {
     const list = service.listOperations();
     await vi.advanceTimersByTimeAsync(200);
     expect(await list).toEqual([]);
+  });
+});
+
+describe("superseded list read", () => {
+  // Seen in the browser with `overlapping`: a read that lists the operation is replaced by
+  // a newer one, its result is discarded, and the announcement briefly looked unpublished.
+  it("keeps an attempt tracked until a list that contains it is stored", async () => {
+    const listed: PublicationOperation[] = [
+      { operationId: "op-1", announcementId: "ann-101", createdAt: "2026-01-01T00:00:00.000Z", status: "processing", version: 1 },
+    ];
+    const replies = [
+      { delay: 10, operations: [] }, // first read: the page has loaded
+      { delay: 10, operations: listed }, // older read, replaced before it finishes
+      { delay: 200, operations: listed }, // newer read, finishes later
+    ];
+    const service = {
+      listOperations: () => {
+        const reply = replies.shift();
+        if (!reply) throw new Error("unexpected extra read");
+        return new Promise<PublicationOperation[]>((resolve) =>
+          setTimeout(() => resolve(reply.operations), reply.delay),
+        );
+      },
+    };
+    const queryClient = new QueryClient();
+    const pendingAttempts = createPendingAttemptStore(sessionStorage);
+    const dependencies = {
+      service: service as unknown as ReturnType<typeof createAnnouncementMock>,
+      pendingAttempts,
+      queryClient,
+    };
+    const options = operationsQueryOptions(dependencies);
+    const observer = new QueryObserver(queryClient, options);
+    stops.push(observer.subscribe(() => undefined), forgetConfirmedAttempts(dependencies), () => queryClient.clear());
+    await vi.advanceTimersByTimeAsync(50);
+
+    pendingAttempts.add({ announcementId: "ann-101", operationId: "op-1" });
+    const viewNow = () =>
+      derivePublicationView({
+        announcementId: "ann-101",
+        operations: observer.getCurrentResult().data,
+        checkFailed: false,
+        pendingAttempts: pendingAttempts.getSnapshot(),
+        sendingOperationIds: new Set(),
+      }).kind;
+
+    void queryClient.invalidateQueries({ queryKey: options.queryKey }); // the older read starts
+    await vi.advanceTimersByTimeAsync(5);
+    void queryClient.invalidateQueries({ queryKey: options.queryKey }); // the newer read replaces it
+    await vi.advanceTimersByTimeAsync(50); // the older read has finished; its result was discarded
+    expect(viewNow()).toBe("unconfirmed");
+
+    await vi.advanceTimersByTimeAsync(200);
+    expect(viewNow()).toBe("processing");
+    expect(pendingAttempts.getSnapshot()).toEqual([]);
   });
 });
 

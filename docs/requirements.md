@@ -21,12 +21,12 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 | --- | --- | --- | --- | --- |
 | P1 | Publish the selected announcement through the service | ✅ | `usePublish`, `publishMutationOptions` | `publication-queries.test.ts`; browser |
 | P2 | Feedback while a request is underway and while publication is processing | ✅ | `sending` and `processing` views | Browser |
-| P3 | Switch announcements and publish another before the earlier one finishes | ⬜ | | |
-| P4 | Outcomes shown against the correct announcement, whatever the selection or response order | ⬜ | | |
+| P3 | Switch announcements and publish another before the earlier one finishes | ✅ | Each publish is its own mutation; views are per announcement | `overlapping` test; browser |
+| P4 | Outcomes shown against the correct announcement, whatever the selection or response order | ✅ | Views derived from the list by announcement ID, never from the selection | `overlapping` test; browser |
 | P5 | A way to obtain updated publication information (manual, automatic, or both) | ✅ | Polling ([ADR 0007](decisions/0007-polling-and-retry.md)) and the "Check status" button | `publication-queries.test.ts`; browser |
 | P6 | Distinguish: not started, `processing`, `published`, `rejected`, unconfirmed | ⬜ | | |
 | P7 | A request error does not erase a confirmed result or block other announcements | ⬜ | | |
-| P8 | Displayed information stays consistent with delayed and out-of-order responses | ⬜ | | |
+| P8 | Displayed information stays consistent with delayed and out-of-order responses | ✅ | Only the list is displayed; attempts are forgotten only when a list containing them is stored | `slow-response`, `superseded list read` and `out-of-order list responses` tests; browser (`overlapping`, `slow-response`) |
 
 ## Failures and recovery
 
