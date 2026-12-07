@@ -1,0 +1,173 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1c2430;
+  background: #f5f6f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #3b5bdb;
+  border-radius: 6px;
+  background: #3b5bdb;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2f4ac0;
+}
+
+.app {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 18rem 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 40rem) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d5d9e0;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+}
+
+.list-item:hover {
+  background: #eef1f8;
+}
+
+.list-item[aria-current="true"] {
+  border-color: #3b5bdb;
+  box-shadow: 0 0 0 1px #3b5bdb;
+}
+
+.list-title {
+  font-weight: 600;
+}
+
+.detail {
+  padding: 1.25rem;
+  border: 1px solid #d5d9e0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.detail h2 {
+  margin-top: 0;
+}
+
+.detail-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.detail-status p {
+  margin: 0;
+}
+
+.detail-notice {
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #fff4d6;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #e4e7ec;
+  color: #3d4654;
+}
+
+.badge-processing,
+.badge-sending {
+  background: #dbe7ff;
+  color: #1d3f9a;
+}
+
+.badge-published {
+  background: #d3f2dc;
+  color: #14602b;
+}
+
+.badge-rejected {
+  background: #fbdada;
+  color: #8c1d1d;
+}
+
+.badge-unconfirmed {
+  background: #ffe8c2;
+  color: #7a4a00;
+}
+
+.simulator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 1rem;
+  border: 1px dashed #9aa3b2;
+  border-radius: 8px;
+}
+
+.simulator h2 {
+  width: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  color: #5b6472;
+}
+
+.simulator label {
+  display: grid;
+  gap: 0.25rem;
+}

@@ -60,6 +60,16 @@ describe("pending attempt store", () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
+  it("forgets every attempt, in memory and in storage", () => {
+    const store = createPendingAttemptStore(sessionStorage);
+    store.add({ announcementId: "ann-101", operationId: "op-1" });
+
+    store.clear();
+
+    expect(store.getSnapshot()).toEqual([]);
+    expect(createPendingAttemptStore(sessionStorage).getSnapshot()).toEqual([]);
+  });
+
   it("notifies subscribers until they unsubscribe", () => {
     const store = createPendingAttemptStore(sessionStorage);
     const listener = vi.fn();

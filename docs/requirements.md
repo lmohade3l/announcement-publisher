@@ -9,21 +9,21 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID | Requirement | Status | Implementation | Verification |
 | --- | --- | --- | --- | --- |
-| A1 | Show the three announcements from `getAnnouncements()` | ⬜ | | |
-| A2 | Select an announcement, read its prepared content, see its publication state | ⬜ | | |
-| A3 | Publication information is independent of the current selection | ⬜ | | |
-| A4 | Returning to an announcement shows its existing publication attempt | ⬜ | | |
-| A5 | No creation, editing or deletion of announcements | ⬜ | | |
+| A1 | Show the three announcements from `getAnnouncements()` | ✅ | `useAnnouncements`, `AnnouncementList` | Checked in the browser |
+| A2 | Select an announcement, read its prepared content, see its publication state | ✅ | `AnnouncementDetail` | Checked in the browser |
+| A3 | Publication information is independent of the current selection | ✅ | Views derived per announcement ID ([ADR 0004](decisions/0004-state-management.md)) | `publication-view.test.ts`; browser |
+| A4 | Returning to an announcement shows its existing publication attempt | ✅ | Same derivation; the list always shows every status | Browser: switch between announcements |
+| A5 | No creation, editing or deletion of announcements | ✅ | The UI has no create, edit or delete action | Code review |
 
 ## Publication workflow
 
 | ID | Requirement | Status | Implementation | Verification |
 | --- | --- | --- | --- | --- |
-| P1 | Publish the selected announcement through the service | ⬜ | | |
-| P2 | Feedback while a request is underway and while publication is processing | ⬜ | | |
+| P1 | Publish the selected announcement through the service | ✅ | `usePublish`, `publishMutationOptions` | `publication-queries.test.ts`; browser |
+| P2 | Feedback while a request is underway and while publication is processing | ✅ | `sending` and `processing` views | Browser |
 | P3 | Switch announcements and publish another before the earlier one finishes | ⬜ | | |
 | P4 | Outcomes shown against the correct announcement, whatever the selection or response order | ⬜ | | |
-| P5 | A way to obtain updated publication information (manual, automatic, or both) | ⬜ | | |
+| P5 | A way to obtain updated publication information (manual, automatic, or both) | ✅ | Polling ([ADR 0007](decisions/0007-polling-and-retry.md)) and the "Check status" button | `publication-queries.test.ts`; browser |
 | P6 | Distinguish: not started, `processing`, `published`, `rejected`, unconfirmed | ⬜ | | |
 | P7 | A request error does not erase a confirmed result or block other announcements | ⬜ | | |
 | P8 | Displayed information stays consistent with delayed and out-of-order responses | ⬜ | | |
@@ -32,7 +32,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID | Requirement | Status | Implementation | Verification |
 | --- | --- | --- | --- | --- |
-| R1 | Rejections are shown with their reason | ⬜ | | |
+| R1 | Rejections are shown with their reason | ✅ | `rejected` view shows the reason | `explicit-rejection` test; browser |
 | R2 | After a lost response: obtain the outcome or safely repeat the same attempt, without duplicates | ⬜ | | |
 | R3 | A failed status check keeps a usable way to get an update and is not shown as a rejection | ⬜ | | |
 | R4 | Recovery actions are tied to the announcement and operation they concern | ⬜ | | |
@@ -44,9 +44,9 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 | ID | Requirement | Status | Implementation | Verification |
 | --- | --- | --- | --- | --- |
 | F1 | Refresh does not lose the ability to recover existing work | ⬜ | | |
-| F2 | Refresh never silently starts a new publication | ⬜ | | |
-| F3 | State is restored through the public service APIs | ⬜ | | |
-| F4 | Unresolved work can be followed after refresh until its outcome is known | ⬜ | | |
+| F2 | Refresh never silently starts a new publication | ✅ | Pending attempts are only tracked, never resent | `refresh` test; browser (`status-check-failure` + reload) |
+| F3 | State is restored through the public service APIs | ✅ | State rebuilt from `listOperations()` | `status-check-failure` test; browser |
+| F4 | Unresolved work can be followed after refresh until its outcome is known | ✅ | Polling restarts for `processing` operations | `status-check-failure` test; browser |
 
 ## Integration and deliverables
 

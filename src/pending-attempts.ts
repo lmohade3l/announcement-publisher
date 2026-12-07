@@ -15,6 +15,8 @@ export interface PendingAttemptStore {
   add(attempt: PendingAttempt): void;
   // The service listing an operation confirms the attempt, so we stop tracking it.
   removeListed(operations: readonly PublicationOperation[]): void;
+  // Forget everything, for when the service itself has been reset.
+  clear(): void;
 }
 
 export const PENDING_ATTEMPTS_STORAGE_KEY = "announcement-publisher:pending-attempts:v1";
@@ -66,6 +68,9 @@ export const createPendingAttemptStore = (
       const listedIds = new Set(operations.map((operation) => operation.operationId));
       const remaining = attempts.filter((attempt) => !listedIds.has(attempt.operationId));
       if (remaining.length !== attempts.length) commit(remaining);
+    },
+    clear: () => {
+      if (attempts.length > 0) commit([]);
     },
   };
 };
